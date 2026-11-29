@@ -1,26 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito, JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { AuthProvider } from "@/context/AuthContext";
 import { ImpactProvider } from "@/context/ImpactContext";
 
-// Editorial serif for major headings — distinctive, field-journal feel.
 const serif = Fredoka({
   subsets: ["latin"],
   variable: "--font-serif",
   weight: ["500", "600", "700"],
 });
 
-// Clean sans for interface text and body copy.
 const sans = Nunito({
   subsets: ["latin"],
   variable: "--font-sans",
   weight: ["400", "600", "700", "800"],
 });
 
-// Monospace for data/figures (emissions values, units) — gives the
-// "material science lab" data a deliberate, instrument-readout feel.
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -39,10 +36,19 @@ export const viewport: Viewport = {
   themeColor: "#E8F6FF",
 };
 
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-CN0WDXY38T";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body className="font-sans bg-paper text-charcoal-800">
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+        </Script>
         <AuthProvider>
           <ImpactProvider>
             <Nav />
